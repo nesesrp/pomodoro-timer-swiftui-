@@ -1,22 +1,22 @@
 # pomodoro-timer-swiftui-
 
-SwiftUI ile yazılmış, MVVM mimarili basit bir Pomodoro (odak süresi) zamanlayıcısı.
+A simple Pomodoro (focus timer) app written in SwiftUI, built with an MVVM architecture.
 
-## Özellikler
+## Features
 
-- 25 dakikalık odak, 5 dakikalık kısa mola, 15 dakikalık uzun mola döngüsü
-- Her 4 odak oturumundan sonra otomatik uzun mola
-- Başlat / Duraklat / Sıfırla / Sıradakine Geç kontrolleri
-- Dairesel ilerleme göstergesi ile kalan süre
-- Ayarlar ekranından süre ve oturum sayısı özelleştirme
-- Oturum bittiğinde yerel bildirim
+- Work/short-break/long-break cycle (25 min focus, 5 min short break, 15 min long break)
+- Automatic long break after every 4 focus sessions
+- Start / Pause / Reset / Skip controls
+- Circular progress indicator showing remaining time
+- Customizable durations and session count from the settings screen
+- Local notification when a session ends
 
-## Gereksinimler
+## Requirements
 
 - macOS 13+
 - Swift 5.9+ / Xcode 15+
 
-## Çalıştırma
+## Run
 
 ```bash
 swift run
@@ -28,7 +28,7 @@ swift run
 swift test
 ```
 
-## Proje Yapısı
+## Project Structure
 
 ```
 Sources/PomodoroTimer/
@@ -43,11 +43,11 @@ Tests/PomodoroTimerTests/
 └── PomodoroViewModelTests.swift
 ```
 
-Mimari kararlar ve katmanların sorumlulukları için [ARCHITECTURE.md](ARCHITECTURE.md) dosyasına bakın.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the architectural decisions and layer responsibilities.
 
-## Xcode'da Açma
+## Opening in Xcode
 
-Proje bir Swift Package olduğundan `.xcodeproj` dosyası yoktur. Xcode'da açmak için:
+The project is a Swift Package, so there is no `.xcodeproj` file. To open it in Xcode:
 
 ```bash
 open Package.swift

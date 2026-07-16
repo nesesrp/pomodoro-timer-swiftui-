@@ -1,98 +1,98 @@
-# Mimari
+# Architecture
 
-Bu proje, SwiftUI ile yazılmış basit bir Pomodoro zamanlayıcısıdır ve **MVVM (Model-View-ViewModel)** deseni üzerine kuruludur. Uygulama Swift Package Manager (SPM) ile paketlenmiştir ve macOS'ta `swift run` ile doğrudan çalıştırılabilir.
+This project is a simple Pomodoro timer written in SwiftUI, built on the **MVVM (Model-View-ViewModel)** pattern. The app is packaged as a Swift Package Manager (SPM) package and can be run directly on macOS with `swift run`.
 
-## Katman Yapısı
+## Layer Structure
 
 ```
 Sources/PomodoroTimer/
-├── PomodoroTimerApp.swift      # Uygulama giriş noktası (App)
+├── PomodoroTimerApp.swift      # App entry point (App)
 ├── Models/
-│   ├── SessionType.swift       # work / shortBreak / longBreak enum'u
-│   └── PomodoroSettings.swift  # Kullanıcı tarafından ayarlanabilen süreler
+│   ├── SessionType.swift       # work / shortBreak / longBreak enum
+│   └── PomodoroSettings.swift  # User-configurable durations
 ├── ViewModels/
-│   └── PomodoroViewModel.swift # Zamanlayıcı durumu ve iş mantığı
+│   └── PomodoroViewModel.swift # Timer state and business logic
 ├── Views/
-│   ├── ContentView.swift       # Ana ekran, alt view'ları birleştirir
-│   ├── TimerView.swift         # Dairesel ilerleme göstergesi + süre metni
-│   ├── ControlButtonsView.swift# Başlat/Duraklat/Sıfırla/Atla butonları
-│   └── SettingsView.swift      # Süre ve oturum ayarları formu
+│   ├── ContentView.swift       # Main screen, composes the sub-views
+│   ├── TimerView.swift         # Circular progress indicator + time text
+│   ├── ControlButtonsView.swift# Start/Pause/Reset/Skip buttons
+│   └── SettingsView.swift      # Duration and session settings form
 ├── Services/
-│   └── NotificationService.swift # Yerel bildirim gönderimi (UserNotifications)
+│   └── NotificationService.swift # Local notification delivery (UserNotifications)
 └── Resources/
-    └── Assets.xcassets/        # AppIcon ve AccentColor asset kataloğu
+    └── Assets.xcassets/        # AppIcon and AccentColor asset catalog
 
 Tests/PomodoroTimerTests/
-└── PomodoroViewModelTests.swift  # PomodoroViewModel için birim testler
+└── PomodoroViewModelTests.swift  # Unit tests for PomodoroViewModel
 ```
 
-`Assets.xcassets`, `Package.swift` içinde `resources: [.process("Resources")]` ile derleme sürecine dahil edilir ve çalışma zamanında `Bundle.module` üzerinden erişilebilir.
+`Assets.xcassets` is included in the build via `resources: [.process("Resources")]` in `Package.swift` and is accessible at runtime through `Bundle.module`.
 
-## Katmanların Sorumlulukları
+## Layer Responsibilities
 
 ### Model
-Uygulama durumunu tanımlayan, davranışsız (veya minimal davranışlı) veri tipleri:
-- `SessionType`: bir oturumun türünü (`work`, `shortBreak`, `longBreak`) ve varsayılan süresini tanımlar.
-- `PomodoroSettings`: kullanıcının özelleştirebileceği süreleri (odak, kısa mola, uzun mola) ve uzun moladan önce kaç oturum geçmesi gerektiğini tutar.
+Data types that describe app state, with no (or minimal) behavior:
+- `SessionType`: defines a session's kind (`work`, `shortBreak`, `longBreak`) and its default duration.
+- `PomodoroSettings`: holds the user-customizable durations (focus, short break, long break) and how many sessions must pass before a long break.
 
-Modeller herhangi bir View veya ViewModel'e bağımlı değildir; tek başlarına test edilebilirler.
+Models have no dependency on any View or ViewModel and can be tested in isolation.
 
 ### ViewModel
-`PomodoroViewModel`, `ObservableObject` protokolüne uyar ve `@MainActor` ile UI thread'ine bağlanır.
+`PomodoroViewModel` conforms to `ObservableObject` and is bound to the UI thread via `@MainActor`.
 
-Sorumlulukları:
-- Geri sayım mantığını yönetmek (`Timer.publish` + Combine)
-- Oturumlar arası geçişi yönetmek (work → shortBreak/longBreak → work)
-- `start`, `pause`, `reset`, `skip` gibi kullanıcı eylemlerini dışa açmak
-- İlerleme yüzdesini (`progress`) View'ların tüketebileceği şekilde hesaplamak
-- Oturum bittiğinde `NotificationService` üzerinden bildirim tetiklemek
+Responsibilities:
+- Managing the countdown logic (`Timer.publish` + Combine)
+- Managing transitions between sessions (work → shortBreak/longBreak → work)
+- Exposing user actions such as `start`, `pause`, `reset`, `skip`
+- Computing the progress fraction (`progress`) for Views to consume
+- Triggering a notification via `NotificationService` when a session ends
 
-ViewModel, SwiftUI'a hiçbir şekilde import bağımlılığı taşımaz (yalnızca `Foundation` ve `Combine`), bu da onu UI'dan bağımsız test edilebilir kılar.
+The ViewModel carries no import dependency on SwiftUI at all (only `Foundation` and `Combine`), which makes it testable independently of the UI.
 
 ### View
-Tüm View'lar salt sunum katmanıdır; iş mantığı içermezler, yalnızca ViewModel'den gelen `@Published` değerleri okur ve kullanıcı eylemlerini ViewModel metotlarına yönlendirirler.
+All Views are a pure presentation layer; they contain no business logic, only read `@Published` values from the ViewModel and forward user actions to ViewModel methods.
 
-- `ContentView`: `@StateObject` ile `PomodoroViewModel`'i sahiplenir, `TimerView` ve `ControlButtonsView`'ı birleştirir, ayarlar sayfasını sheet olarak açar.
-- `TimerView`: salt-okunur, `progress` ve `timeRemaining` alıp dairesel gösterge çizer.
-- `ControlButtonsView`: closure tabanlı callback'lerle (`onStart`, `onPause`, ...) ViewModel'den tamamen izole çalışır, bu da onu SwiftUI Preview'da bağımsız test edilebilir kılar.
-- `SettingsView`: `@Binding var settings: PomodoroSettings` ile ayarları iki yönlü bağlar.
+- `ContentView`: owns `PomodoroViewModel` via `@StateObject`, composes `TimerView` and `ControlButtonsView`, and presents the settings screen as a sheet.
+- `TimerView`: read-only; takes `progress` and `timeRemaining` and draws the circular indicator.
+- `ControlButtonsView`: works entirely decoupled from the ViewModel via closure-based callbacks (`onStart`, `onPause`, ...), which makes it independently testable in a SwiftUI Preview.
+- `SettingsView`: binds settings two-way via `@Binding var settings: PomodoroSettings`.
 
 ### Service
-`NotificationService`, `UserNotifications` framework'ünü sarmalayan tekil (singleton) bir sınıftır. ViewModel bu servise **protokol değil doğrudan opsiyonel referans** üzerinden bağımlıdır (`NotificationService?`); test sırasında `nil` geçilerek bildirim tetiklenmeden ViewModel test edilebilir (bkz. `PomodoroViewModelTests`).
+`NotificationService` is a singleton class wrapping the `UserNotifications` framework. The ViewModel depends on it through a **direct optional reference, not a protocol** (`NotificationService?`); passing `nil` in tests lets the ViewModel be tested without triggering notifications (see `PomodoroViewModelTests`).
 
-## Veri Akışı
+## Data Flow
 
 ```
-Kullanıcı Eylemi (buton tıklama)
+User action (button tap)
         │
         ▼
-   View (closure çağrısı)
+   View (closure call)
         │
         ▼
-PomodoroViewModel (state günceller, Timer'ı yönetir)
+PomodoroViewModel (updates state, manages the Timer)
         │
         ▼
-  @Published alanlar değişir
+  @Published properties change
         │
         ▼
-  SwiftUI otomatik yeniden render eder
+  SwiftUI re-renders automatically
 ```
 
-Oturum bittiğinde ViewModel `advanceToNextSession()` içinde bir sonraki `SessionType`'ı belirler ve `NotificationService` üzerinden kullanıcıyı bilgilendirir.
+When a session ends, the ViewModel determines the next `SessionType` inside `advanceToNextSession()` and notifies the user via `NotificationService`.
 
-## Neden Bu Yapı?
+## Why This Structure?
 
-- **Test edilebilirlik**: ViewModel, SwiftUI'dan bağımsız olduğu için XCTest ile UI açılmadan test edilebiliyor (bkz. `Tests/`).
-- **Tek yönlü veri akışı**: View'lar sadece ViewModel'i okur ve eylem tetikler; state'in tek doğruluk kaynağı ViewModel'dir.
-- **Küçük, tek sorumluluklu View'lar**: `TimerView` ve `ControlButtonsView` bağımsız, yeniden kullanılabilir bileşenlerdir.
-- **SPM tabanlı paket**: Xcode proje dosyası (`.xcodeproj`) gerektirmeden `swift build` / `swift test` ile CI'da veya terminalde doğrudan çalıştırılabilir; istenirse `File > Open` ile Xcode'a da açılabilir.
+- **Testability**: because the ViewModel is independent of SwiftUI, it can be tested with XCTest without launching the UI (see `Tests/`).
+- **Unidirectional data flow**: Views only read the ViewModel and trigger actions; the ViewModel is the single source of truth for state.
+- **Small, single-responsibility Views**: `TimerView` and `ControlButtonsView` are independent, reusable components.
+- **SPM-based package**: runs directly with `swift build` / `swift test` in CI or the terminal without requiring an Xcode project file (`.xcodeproj`); it can still be opened in Xcode via `File > Open` if desired.
 
-## Kalıcılık ve İzinler
+## Persistence and Permissions
 
-- `PomodoroSettings`, `Codable`'a uyar ve `UserDefaults` üzerinden okunur/yazılır (`loadFromDefaults`/`saveToDefaults`). `PomodoroViewModel`, ayarları `init` sırasında yükler ve `settings` her değiştiğinde otomatik olarak kaydeder.
-- Uygulama açıldığında `ContentView.task` içinde `viewModel.requestNotificationPermission()` çağrılır ve `NotificationService` üzerinden bildirim izni istenir; izin verilmeden oturum bitiş bildirimleri gösterilmez.
+- `PomodoroSettings` conforms to `Codable` and is read/written via `UserDefaults` (`loadFromDefaults`/`saveToDefaults`). `PomodoroViewModel` loads the settings on `init` and automatically saves them whenever `settings` changes.
+- On launch, `ContentView.task` calls `viewModel.requestNotificationPermission()`, which requests notification permission through `NotificationService`; session-end notifications are not shown without this permission.
 
-## Olası Genişletme Noktaları
+## Possible Extension Points
 
-- iOS hedefi eklemek (`platforms: [.iOS(.v16), .macOS(.v13)]`).
-- Oturum geçmişini kalıcı hale getirmek için basit bir `Store`/`Repository` katmanı.
+- Adding an iOS target (`platforms: [.iOS(.v16), .macOS(.v13)]`).
+- A lightweight `Store`/`Repository` layer to persist session history.

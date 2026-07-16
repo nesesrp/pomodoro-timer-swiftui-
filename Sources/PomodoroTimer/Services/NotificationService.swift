@@ -13,8 +13,8 @@ final class NotificationService {
 
     func notifySessionEnded(next: SessionType) {
         let content = UNMutableNotificationContent()
-        content.title = "Süre Doldu"
-        content.body = "Sıradaki: \(next.title)"
+        content.title = "Time's Up"
+        content.body = "Next: \(next.title)"
         content.sound = .default
 
         let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)

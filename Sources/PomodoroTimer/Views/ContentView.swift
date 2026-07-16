@@ -20,7 +20,7 @@ struct ContentView: View {
                 onSkip: viewModel.skip
             )
 
-            Text("Tamamlanan Pomodoro: \(viewModel.completedWorkSessions)")
+            Text("Completed Pomodoros: \(viewModel.completedWorkSessions)")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
