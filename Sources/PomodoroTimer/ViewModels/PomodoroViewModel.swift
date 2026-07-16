@@ -9,7 +9,10 @@ final class PomodoroViewModel: ObservableObject {
     @Published private(set) var completedWorkSessions: Int = 0
 
     var settings: PomodoroSettings {
-        didSet { if !isRunning { timeRemaining = settings.duration(for: currentSessionType) } }
+        didSet {
+            if !isRunning { timeRemaining = settings.duration(for: currentSessionType) }
+            settings.saveToDefaults()
+        }
     }
 
     private var timerCancellable: AnyCancellable?
@@ -21,10 +24,14 @@ final class PomodoroViewModel: ObservableObject {
         return 1 - (timeRemaining / total)
     }
 
-    init(settings: PomodoroSettings = PomodoroSettings(), notificationService: NotificationService? = .shared) {
+    init(settings: PomodoroSettings = .loadFromDefaults(), notificationService: NotificationService? = .shared) {
         self.settings = settings
         self.timeRemaining = settings.duration(for: .work)
         self.notificationService = notificationService
+    }
+
+    func requestNotificationPermission() {
+        notificationService?.requestAuthorization()
     }
 
     func start() {

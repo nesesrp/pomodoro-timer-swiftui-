@@ -87,8 +87,12 @@ Oturum bittiğinde ViewModel `advanceToNextSession()` içinde bir sonraki `Sessi
 - **Küçük, tek sorumluluklu View'lar**: `TimerView` ve `ControlButtonsView` bağımsız, yeniden kullanılabilir bileşenlerdir.
 - **SPM tabanlı paket**: Xcode proje dosyası (`.xcodeproj`) gerektirmeden `swift build` / `swift test` ile CI'da veya terminalde doğrudan çalıştırılabilir; istenirse `File > Open` ile Xcode'a da açılabilir.
 
+## Kalıcılık ve İzinler
+
+- `PomodoroSettings`, `Codable`'a uyar ve `UserDefaults` üzerinden okunur/yazılır (`loadFromDefaults`/`saveToDefaults`). `PomodoroViewModel`, ayarları `init` sırasında yükler ve `settings` her değiştiğinde otomatik olarak kaydeder.
+- Uygulama açıldığında `ContentView.task` içinde `viewModel.requestNotificationPermission()` çağrılır ve `NotificationService` üzerinden bildirim izni istenir; izin verilmeden oturum bitiş bildirimleri gösterilmez.
+
 ## Olası Genişletme Noktaları
 
-- Kalıcı ayar depolama (`UserDefaults` veya `AppStorage`) — şu an ayarlar yalnızca bellekte tutuluyor.
 - iOS hedefi eklemek (`platforms: [.iOS(.v16), .macOS(.v13)]`).
 - Oturum geçmişini kalıcı hale getirmek için basit bir `Store`/`Repository` katmanı.

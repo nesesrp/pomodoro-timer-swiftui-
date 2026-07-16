@@ -36,5 +36,8 @@ struct ContentView: View {
         .sheet(isPresented: $showingSettings) {
             SettingsView(settings: $viewModel.settings)
         }
+        .task {
+            viewModel.requestNotificationPermission()
+        }
     }
 }
