@@ -24,4 +24,10 @@ final class PomodoroViewModelTests: XCTestCase {
         viewModel.skip() // 4th work -> long break
         XCTAssertEqual(viewModel.currentSessionType, .longBreak)
     }
+
+    func testCompletingWorkSessionRecordsHistory() {
+        let viewModel = PomodoroViewModel(history: PomodoroHistory(), notificationService: nil)
+        viewModel.skip() // work -> break, should record one completion
+        XCTAssertEqual(viewModel.history.completionDates.count, 1)
+    }
 }

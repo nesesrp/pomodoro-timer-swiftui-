@@ -1,0 +1,44 @@
+import XCTest
+@testable import PomodoroTimer
+
+final class PomodoroHistoryTests: XCTestCase {
+    func testRecordCompletionAddsDate() {
+        var history = PomodoroHistory()
+        history.recordCompletion(at: Date())
+        XCTAssertEqual(history.completionDates.count, 1)
+    }
+
+    func testPruneRemovesEntriesOlderThanRetention() {
+        var history = PomodoroHistory()
+        let calendar = Calendar.current
+        let oldDate = calendar.date(byAdding: .day, value: -100, to: Date())!
+        history.recordCompletion(at: oldDate)
+        history.recordCompletion(at: Date())
+        XCTAssertEqual(history.completionDates.count, 1)
+    }
+
+    func testDailyCountsBucketsByDay() {
+        var history = PomodoroHistory()
+        let calendar = Calendar.current
+        let today = Date()
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: today)!
+        history.recordCompletion(at: today)
+        history.recordCompletion(at: today)
+        history.recordCompletion(at: yesterday)
+
+        let counts = history.dailyCounts(lastDays: 7)
+        XCTAssertEqual(counts.count, 7)
+        XCTAssertEqual(counts.last?.count, 2)
+        XCTAssertEqual(counts[counts.count - 2].count, 1)
+    }
+
+    func testWeeklyCountsBucketsByWeek() {
+        var history = PomodoroHistory()
+        history.recordCompletion(at: Date())
+        history.recordCompletion(at: Date())
+
+        let counts = history.weeklyCounts(lastWeeks: 4)
+        XCTAssertEqual(counts.count, 4)
+        XCTAssertEqual(counts.last?.count, 2)
+    }
+}

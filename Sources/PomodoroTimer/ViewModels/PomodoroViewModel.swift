@@ -7,6 +7,7 @@ final class PomodoroViewModel: ObservableObject {
     @Published private(set) var timeRemaining: TimeInterval
     @Published private(set) var isRunning: Bool = false
     @Published private(set) var completedWorkSessions: Int = 0
+    @Published private(set) var history: PomodoroHistory
 
     var settings: PomodoroSettings {
         didSet {
@@ -24,8 +25,13 @@ final class PomodoroViewModel: ObservableObject {
         return 1 - (timeRemaining / total)
     }
 
-    init(settings: PomodoroSettings = .loadFromDefaults(), notificationService: NotificationService? = .shared) {
+    init(
+        settings: PomodoroSettings = .loadFromDefaults(),
+        history: PomodoroHistory = .loadFromDefaults(),
+        notificationService: NotificationService? = .shared
+    ) {
         self.settings = settings
+        self.history = history
         self.timeRemaining = settings.duration(for: .work)
         self.notificationService = notificationService
     }
@@ -69,6 +75,8 @@ final class PomodoroViewModel: ObservableObject {
     private func advanceToNextSession() {
         if currentSessionType == .work {
             completedWorkSessions += 1
+            history.recordCompletion()
+            history.saveToDefaults()
             currentSessionType = completedWorkSessions % settings.sessionsBeforeLongBreak == 0 ? .longBreak : .shortBreak
         } else {
             currentSessionType = .work

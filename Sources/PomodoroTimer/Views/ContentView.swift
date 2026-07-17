@@ -3,6 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @StateObject private var viewModel = PomodoroViewModel()
     @State private var showingSettings = false
+    @State private var showingStatistics = false
 
     var body: some View {
         VStack(spacing: 24) {
@@ -28,6 +29,12 @@ struct ContentView: View {
         .frame(minWidth: 320, minHeight: 420)
         .toolbar {
             Button {
+                showingStatistics = true
+            } label: {
+                Image(systemName: "chart.bar")
+            }
+
+            Button {
                 showingSettings = true
             } label: {
                 Image(systemName: "gearshape")
@@ -35,6 +42,9 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showingSettings) {
             SettingsView(settings: $viewModel.settings)
+        }
+        .sheet(isPresented: $showingStatistics) {
+            StatisticsView(history: viewModel.history)
         }
         .task {
             viewModel.requestNotificationPermission()
