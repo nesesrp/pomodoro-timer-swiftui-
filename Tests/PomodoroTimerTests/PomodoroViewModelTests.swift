@@ -4,19 +4,19 @@ import XCTest
 @MainActor
 final class PomodoroViewModelTests: XCTestCase {
     func testInitialStateIsWorkSession() {
-        let viewModel = PomodoroViewModel(notificationService: nil, soundPlayer: nil)
+        let viewModel = PomodoroViewModel(notificationService: nil, soundPlayer: nil, dockBadgeService: nil)
         XCTAssertEqual(viewModel.currentSessionType, .work)
         XCTAssertEqual(viewModel.timeRemaining, SessionType.work.defaultDuration)
     }
 
     func testSkipMovesToShortBreak() {
-        let viewModel = PomodoroViewModel(notificationService: nil, soundPlayer: nil)
+        let viewModel = PomodoroViewModel(notificationService: nil, soundPlayer: nil, dockBadgeService: nil)
         viewModel.skip()
         XCTAssertEqual(viewModel.currentSessionType, .shortBreak)
     }
 
     func testFourthWorkSessionTriggersLongBreak() {
-        let viewModel = PomodoroViewModel(notificationService: nil, soundPlayer: nil)
+        let viewModel = PomodoroViewModel(notificationService: nil, soundPlayer: nil, dockBadgeService: nil)
         for _ in 1...3 {
             viewModel.skip() // work -> break
             viewModel.skip() // break -> work
@@ -26,20 +26,20 @@ final class PomodoroViewModelTests: XCTestCase {
     }
 
     func testCompletingWorkSessionRecordsHistory() {
-        let viewModel = PomodoroViewModel(history: PomodoroHistory(), notificationService: nil, soundPlayer: nil)
+        let viewModel = PomodoroViewModel(history: PomodoroHistory(), notificationService: nil, soundPlayer: nil, dockBadgeService: nil)
         viewModel.skip() // work -> break, should record one completion
         XCTAssertEqual(viewModel.history.completedSessions.count, 1)
     }
 
     func testAddTaskSelectsItAutomaticallyWhenNoneSelected() {
-        let viewModel = PomodoroViewModel(tasks: [], notificationService: nil, soundPlayer: nil)
+        let viewModel = PomodoroViewModel(tasks: [], notificationService: nil, soundPlayer: nil, dockBadgeService: nil)
         viewModel.addTask(title: "Write report")
         XCTAssertEqual(viewModel.tasks.count, 1)
         XCTAssertEqual(viewModel.selectedTaskId, viewModel.tasks.first?.id)
     }
 
     func testCompletingWorkSessionRecordsSelectedTask() {
-        let viewModel = PomodoroViewModel(history: PomodoroHistory(), tasks: [], notificationService: nil)
+        let viewModel = PomodoroViewModel(history: PomodoroHistory(), tasks: [], notificationService: nil, soundPlayer: nil, dockBadgeService: nil)
         viewModel.addTask(title: "Write report")
         let taskId = viewModel.selectedTaskId
         viewModel.skip() // work -> break
@@ -48,7 +48,7 @@ final class PomodoroViewModelTests: XCTestCase {
     }
 
     func testDeletingSelectedTaskClearsSelection() {
-        let viewModel = PomodoroViewModel(tasks: [], notificationService: nil, soundPlayer: nil)
+        let viewModel = PomodoroViewModel(tasks: [], notificationService: nil, soundPlayer: nil, dockBadgeService: nil)
         viewModel.addTask(title: "Write report")
         XCTAssertNotNil(viewModel.selectedTaskId)
         viewModel.deleteTasks(at: IndexSet(integer: 0))
@@ -60,7 +60,7 @@ final class PomodoroViewModelTests: XCTestCase {
         var settings = PomodoroSettings()
         settings.workDuration = 1
         settings.autoStartNextSession = true
-        let viewModel = PomodoroViewModel(settings: settings, history: PomodoroHistory(), tasks: [], notificationService: nil, soundPlayer: nil)
+        let viewModel = PomodoroViewModel(settings: settings, history: PomodoroHistory(), tasks: [], notificationService: nil, soundPlayer: nil, dockBadgeService: nil)
 
         viewModel.tick() // 1 -> 0
         viewModel.tick() // 0 -> completes session
@@ -73,7 +73,7 @@ final class PomodoroViewModelTests: XCTestCase {
         var settings = PomodoroSettings()
         settings.workDuration = 1
         settings.autoStartNextSession = false
-        let viewModel = PomodoroViewModel(settings: settings, history: PomodoroHistory(), tasks: [], notificationService: nil, soundPlayer: nil)
+        let viewModel = PomodoroViewModel(settings: settings, history: PomodoroHistory(), tasks: [], notificationService: nil, soundPlayer: nil, dockBadgeService: nil)
 
         viewModel.tick() // 1 -> 0
         viewModel.tick() // 0 -> completes session

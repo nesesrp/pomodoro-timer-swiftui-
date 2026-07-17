@@ -23,6 +23,7 @@ final class PomodoroViewModel: ObservableObject {
     private var timerCancellable: AnyCancellable?
     private let notificationService: NotificationService?
     private let soundPlayer: SoundPlayer?
+    private let dockBadgeService: DockBadgeService?
 
     var progress: Double {
         let total = settings.duration(for: currentSessionType)
@@ -39,7 +40,8 @@ final class PomodoroViewModel: ObservableObject {
         history: PomodoroHistory = .loadFromDefaults(),
         tasks: [PomodoroTask] = PomodoroTask.loadAllFromDefaults(),
         notificationService: NotificationService? = .shared,
-        soundPlayer: SoundPlayer? = .shared
+        soundPlayer: SoundPlayer? = .shared,
+        dockBadgeService: DockBadgeService? = .shared
     ) {
         self.settings = settings
         self.history = history
@@ -47,6 +49,7 @@ final class PomodoroViewModel: ObservableObject {
         self.timeRemaining = settings.duration(for: .work)
         self.notificationService = notificationService
         self.soundPlayer = soundPlayer
+        self.dockBadgeService = dockBadgeService
     }
 
     func addTask(title: String) {
@@ -75,11 +78,13 @@ final class PomodoroViewModel: ObservableObject {
         timerCancellable = Timer.publish(every: 1, on: .main, in: .common)
             .autoconnect()
             .sink { [weak self] _ in self?.tick() }
+        updateDockBadge()
     }
 
     func pause() {
         isRunning = false
         timerCancellable?.cancel()
+        updateDockBadge()
     }
 
     func reset() {
@@ -104,6 +109,17 @@ final class PomodoroViewModel: ObservableObject {
             return
         }
         timeRemaining -= 1
+        updateDockBadge()
+    }
+
+    /// Shows remaining focus minutes on the Dock icon so progress is visible without the window open;
+    /// cleared outside a running focus session to avoid a stale badge.
+    private func updateDockBadge() {
+        guard isRunning, currentSessionType == .work else {
+            dockBadgeService?.update(minutesRemaining: nil)
+            return
+        }
+        dockBadgeService?.update(minutesRemaining: max(1, Int(ceil(timeRemaining / 60))))
     }
 
     private func advanceToNextSession() {
