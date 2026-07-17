@@ -13,11 +13,4 @@ enum SessionType: Equatable {
         }
     }
 
-    var title: String {
-        switch self {
-        case .work: return "Focus"
-        case .shortBreak: return "Short Break"
-        case .longBreak: return "Long Break"
-        }
-    }
 }

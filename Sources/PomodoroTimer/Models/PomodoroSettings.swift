@@ -7,11 +7,14 @@ struct PomodoroSettings: Codable {
     var sessionsBeforeLongBreak: Int = 4
     var soundOption: SoundOption = .glass
     var autoStartNextSession: Bool = false
+    var themePreference: ThemePreference = .system
+    var languageOption: LanguageOption = .system
+    var notificationsEnabled: Bool = true
 
     init() {}
 
-    /// Decodes each field independently so settings saved before soundOption/autoStartNextSession
-    /// existed still load instead of silently resetting to defaults.
+    /// Decodes each field independently so settings saved before newer fields existed
+    /// still load instead of silently resetting to defaults.
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         workDuration = try container.decodeIfPresent(TimeInterval.self, forKey: .workDuration) ?? SessionType.work.defaultDuration
@@ -20,6 +23,9 @@ struct PomodoroSettings: Codable {
         sessionsBeforeLongBreak = try container.decodeIfPresent(Int.self, forKey: .sessionsBeforeLongBreak) ?? 4
         soundOption = try container.decodeIfPresent(SoundOption.self, forKey: .soundOption) ?? .glass
         autoStartNextSession = try container.decodeIfPresent(Bool.self, forKey: .autoStartNextSession) ?? false
+        themePreference = try container.decodeIfPresent(ThemePreference.self, forKey: .themePreference) ?? .system
+        languageOption = try container.decodeIfPresent(LanguageOption.self, forKey: .languageOption) ?? .system
+        notificationsEnabled = try container.decodeIfPresent(Bool.self, forKey: .notificationsEnabled) ?? true
     }
 
     func duration(for type: SessionType) -> TimeInterval {

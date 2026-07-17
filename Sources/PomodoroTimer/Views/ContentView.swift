@@ -6,10 +6,12 @@ struct ContentView: View {
     @State private var showingStatistics = false
     @State private var showingTasks = false
 
+    private var language: LanguageOption { viewModel.settings.languageOption }
+
     var body: some View {
         VStack(spacing: 24) {
             VStack(spacing: 4) {
-                Text(viewModel.currentSessionType.title)
+                Text(L10n.sessionTitle(viewModel.currentSessionType, language: language))
                     .font(.title2)
                     .foregroundStyle(.secondary)
 
@@ -30,7 +32,7 @@ struct ContentView: View {
                 onSkip: viewModel.skip
             )
 
-            Text("Completed Pomodoros: \(viewModel.completedWorkSessions)")
+            Text(L10n.string(.completedPomodoros, language: language, viewModel.completedWorkSessions))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
@@ -73,5 +75,7 @@ struct ContentView: View {
         .task {
             viewModel.requestNotificationPermission()
         }
+        .environment(\.appLanguage, language)
+        .preferredColorScheme(viewModel.settings.themePreference.colorScheme)
     }
 }

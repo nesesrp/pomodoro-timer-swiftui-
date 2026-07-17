@@ -8,25 +8,26 @@ struct TaskListView: View {
     let onDeleteTasks: (IndexSet) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.appLanguage) private var language
     @State private var newTaskTitle = ""
 
     var body: some View {
         VStack(spacing: 12) {
-            Text("Tasks")
+            Text(L10n.string(.tasksTitle, language: language))
                 .font(.title2)
                 .bold()
 
             HStack {
-                TextField("New task", text: $newTaskTitle)
+                TextField(L10n.string(.newTaskPlaceholder, language: language), text: $newTaskTitle)
                     .textFieldStyle(.roundedBorder)
                     .onSubmit(addTask)
-                Button("Add", action: addTask)
+                Button(L10n.string(.add, language: language), action: addTask)
                     .disabled(newTaskTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
 
             if tasks.isEmpty {
                 Spacer()
-                Text("No tasks yet")
+                Text(L10n.string(.noTasksYet, language: language))
                     .foregroundStyle(.secondary)
                 Spacer()
             } else {
@@ -53,7 +54,7 @@ struct TaskListView: View {
                 }
             }
 
-            Button("Close") { dismiss() }
+            Button(L10n.string(.close, language: language)) { dismiss() }
         }
         .padding()
         .frame(width: 340, height: 420)

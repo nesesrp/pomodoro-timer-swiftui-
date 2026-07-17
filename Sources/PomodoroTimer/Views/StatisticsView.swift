@@ -4,22 +4,25 @@ import Charts
 struct StatisticsView: View {
     let history: PomodoroHistory
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.appLanguage) private var language
     @State private var range: Range = .daily
 
-    private enum Range: String, CaseIterable {
-        case daily = "Daily"
-        case weekly = "Weekly"
+    private enum Range: CaseIterable {
+        case daily
+        case weekly
     }
 
     var body: some View {
         VStack(spacing: 16) {
-            Text("Statistics")
+            Text(L10n.string(.statisticsTitle, language: language))
                 .font(.title2)
                 .bold()
 
-            Picker("Range", selection: $range) {
-                ForEach(Range.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            Picker(L10n.string(.statisticsTitle, language: language), selection: $range) {
+                Text(L10n.string(.dailyRange, language: language)).tag(Range.daily)
+                Text(L10n.string(.weeklyRange, language: language)).tag(Range.weekly)
             }
+            .labelsHidden()
             .pickerStyle(.segmented)
 
             Group {
@@ -30,7 +33,7 @@ struct StatisticsView: View {
             }
             .frame(height: 220)
 
-            Button("Close") { dismiss() }
+            Button(L10n.string(.close, language: language)) { dismiss() }
         }
         .padding()
         .frame(width: 360, height: 380)

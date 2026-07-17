@@ -26,3 +26,19 @@ extension PomodoroTask {
         defaults.set(data, forKey: userDefaultsKey)
     }
 }
+
+extension PomodoroTask {
+    private static let selectedTaskIdDefaultsKey = "com.pomodorotimer.selectedTaskId"
+
+    static func loadSelectedTaskId(_ defaults: UserDefaults = .standard) -> UUID? {
+        defaults.string(forKey: selectedTaskIdDefaultsKey).flatMap(UUID.init)
+    }
+
+    static func saveSelectedTaskId(_ id: UUID?, to defaults: UserDefaults = .standard) {
+        if let id {
+            defaults.set(id.uuidString, forKey: selectedTaskIdDefaultsKey)
+        } else {
+            defaults.removeObject(forKey: selectedTaskIdDefaultsKey)
+        }
+    }
+}

@@ -11,7 +11,9 @@ final class PomodoroViewModel: ObservableObject {
     @Published var tasks: [PomodoroTask] {
         didSet { PomodoroTask.saveAllToDefaults(tasks) }
     }
-    @Published var selectedTaskId: UUID?
+    @Published var selectedTaskId: UUID? {
+        didSet { PomodoroTask.saveSelectedTaskId(selectedTaskId) }
+    }
 
     var settings: PomodoroSettings {
         didSet {
@@ -39,6 +41,7 @@ final class PomodoroViewModel: ObservableObject {
         settings: PomodoroSettings = .loadFromDefaults(),
         history: PomodoroHistory = .loadFromDefaults(),
         tasks: [PomodoroTask] = PomodoroTask.loadAllFromDefaults(),
+        selectedTaskId: UUID? = PomodoroTask.loadSelectedTaskId(),
         notificationService: NotificationService? = .shared,
         soundPlayer: SoundPlayer? = .shared,
         dockBadgeService: DockBadgeService? = .shared
@@ -50,6 +53,7 @@ final class PomodoroViewModel: ObservableObject {
         self.notificationService = notificationService
         self.soundPlayer = soundPlayer
         self.dockBadgeService = dockBadgeService
+        self.selectedTaskId = tasks.contains(where: { $0.id == selectedTaskId }) ? selectedTaskId : nil
     }
 
     func addTask(title: String) {
@@ -132,7 +136,9 @@ final class PomodoroViewModel: ObservableObject {
             currentSessionType = .work
         }
         timeRemaining = settings.duration(for: currentSessionType)
-        notificationService?.notifySessionEnded(next: currentSessionType)
+        if settings.notificationsEnabled {
+            notificationService?.notifySessionEnded(next: currentSessionType, language: settings.languageOption)
+        }
         soundPlayer?.play(settings.soundOption)
     }
 }

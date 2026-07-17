@@ -3,34 +3,35 @@ import SwiftUI
 struct SettingsView: View {
     @Binding var settings: PomodoroSettings
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.appLanguage) private var language
 
     var body: some View {
         Form {
-            Section("Durations") {
-                Stepper("Focus: \(Int(settings.workDuration / 60)) min",
+            Section(L10n.string(.durationsSection, language: language)) {
+                Stepper(L10n.string(.focusMinutes, language: language, Int(settings.workDuration / 60)),
                         value: Binding(
                             get: { settings.workDuration / 60 },
                             set: { settings.workDuration = $0 * 60 }
                         ), in: 1...60)
 
-                Stepper("Short Break: \(Int(settings.shortBreakDuration / 60)) min",
+                Stepper(L10n.string(.shortBreakMinutes, language: language, Int(settings.shortBreakDuration / 60)),
                         value: Binding(
                             get: { settings.shortBreakDuration / 60 },
                             set: { settings.shortBreakDuration = $0 * 60 }
                         ), in: 1...30)
 
-                Stepper("Long Break: \(Int(settings.longBreakDuration / 60)) min",
+                Stepper(L10n.string(.longBreakMinutes, language: language, Int(settings.longBreakDuration / 60)),
                         value: Binding(
                             get: { settings.longBreakDuration / 60 },
                             set: { settings.longBreakDuration = $0 * 60 }
                         ), in: 1...60)
 
-                Stepper("Sessions before long break: \(settings.sessionsBeforeLongBreak)",
+                Stepper(L10n.string(.sessionsBeforeLongBreak, language: language, settings.sessionsBeforeLongBreak),
                         value: $settings.sessionsBeforeLongBreak, in: 2...8)
             }
 
-            Section("Sound") {
-                Picker("Alert Sound", selection: $settings.soundOption) {
+            Section(L10n.string(.soundSection, language: language)) {
+                Picker(L10n.string(.alertSound, language: language), selection: $settings.soundOption) {
                     ForEach(SoundOption.allCases) { option in
                         Text(option.displayName).tag(option)
                     }
@@ -39,16 +40,36 @@ struct SettingsView: View {
                 Button {
                     SoundPlayer.shared.play(settings.soundOption)
                 } label: {
-                    Label("Preview", systemImage: "speaker.wave.2")
+                    Label(L10n.string(.preview, language: language), systemImage: "speaker.wave.2")
                 }
                 .disabled(settings.soundOption == .none)
             }
 
-            Section("Automation") {
-                Toggle("Auto-start next session", isOn: $settings.autoStartNextSession)
+            Section(L10n.string(.automationSection, language: language)) {
+                Toggle(L10n.string(.autoStartNextSession, language: language), isOn: $settings.autoStartNextSession)
             }
 
-            Button("Close") { dismiss() }
+            Section(L10n.string(.appearanceSection, language: language)) {
+                Picker(L10n.string(.theme, language: language), selection: $settings.themePreference) {
+                    Text(L10n.string(.themeSystem, language: language)).tag(ThemePreference.system)
+                    Text(L10n.string(.themeLight, language: language)).tag(ThemePreference.light)
+                    Text(L10n.string(.themeDark, language: language)).tag(ThemePreference.dark)
+                }
+            }
+
+            Section(L10n.string(.notificationsSection, language: language)) {
+                Toggle(L10n.string(.enableNotifications, language: language), isOn: $settings.notificationsEnabled)
+            }
+
+            Section(L10n.string(.languageSection, language: language)) {
+                Picker(L10n.string(.language, language: language), selection: $settings.languageOption) {
+                    ForEach(LanguageOption.allCases) { option in
+                        Text(option.displayName).tag(option)
+                    }
+                }
+            }
+
+            Button(L10n.string(.close, language: language)) { dismiss() }
         }
         .padding()
         .frame(width: 320)

@@ -17,17 +17,26 @@ final class PomodoroSettingsTests: XCTestCase {
         XCTAssertEqual(decoded.workDuration, 1500)
         XCTAssertEqual(decoded.soundOption, .glass)
         XCTAssertEqual(decoded.autoStartNextSession, false)
+        XCTAssertEqual(decoded.themePreference, .system)
+        XCTAssertEqual(decoded.languageOption, .system)
+        XCTAssertEqual(decoded.notificationsEnabled, true)
     }
 
     func testRoundTripPreservesNewFields() throws {
         var settings = PomodoroSettings()
         settings.soundOption = .pop
         settings.autoStartNextSession = true
+        settings.themePreference = .dark
+        settings.languageOption = .turkish
+        settings.notificationsEnabled = false
 
         let data = try JSONEncoder().encode(settings)
         let decoded = try JSONDecoder().decode(PomodoroSettings.self, from: data)
 
         XCTAssertEqual(decoded.soundOption, .pop)
         XCTAssertEqual(decoded.autoStartNextSession, true)
+        XCTAssertEqual(decoded.themePreference, .dark)
+        XCTAssertEqual(decoded.languageOption, .turkish)
+        XCTAssertEqual(decoded.notificationsEnabled, false)
     }
 }

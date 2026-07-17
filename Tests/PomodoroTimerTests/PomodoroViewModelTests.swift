@@ -81,4 +81,15 @@ final class PomodoroViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.currentSessionType, .shortBreak)
         XCTAssertFalse(viewModel.isRunning)
     }
+
+    func testInitRestoresPersistedSelectedTaskIdWhenTaskExists() {
+        let task = PomodoroTask(title: "Write report")
+        let viewModel = PomodoroViewModel(tasks: [task], selectedTaskId: task.id, notificationService: nil, soundPlayer: nil, dockBadgeService: nil)
+        XCTAssertEqual(viewModel.selectedTaskId, task.id)
+    }
+
+    func testInitDropsPersistedSelectedTaskIdWhenTaskMissing() {
+        let viewModel = PomodoroViewModel(tasks: [], selectedTaskId: UUID(), notificationService: nil, soundPlayer: nil, dockBadgeService: nil)
+        XCTAssertNil(viewModel.selectedTaskId)
+    }
 }

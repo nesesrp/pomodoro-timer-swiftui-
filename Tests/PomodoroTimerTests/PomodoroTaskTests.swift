@@ -19,4 +19,16 @@ final class PomodoroTaskTests: XCTestCase {
 
         XCTAssertEqual(PomodoroTask.loadAllFromDefaults(defaults), [])
     }
+
+    func testSelectedTaskIdRoundTrips() {
+        let defaults = UserDefaults(suiteName: #function)!
+        defaults.removePersistentDomain(forName: #function)
+        let id = UUID()
+
+        PomodoroTask.saveSelectedTaskId(id, to: defaults)
+        XCTAssertEqual(PomodoroTask.loadSelectedTaskId(defaults), id)
+
+        PomodoroTask.saveSelectedTaskId(nil, to: defaults)
+        XCTAssertNil(PomodoroTask.loadSelectedTaskId(defaults))
+    }
 }

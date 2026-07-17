@@ -11,10 +11,10 @@ final class NotificationService {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
     }
 
-    func notifySessionEnded(next: SessionType) {
+    func notifySessionEnded(next: SessionType, language: LanguageOption) {
         let content = UNMutableNotificationContent()
-        content.title = "Time's Up"
-        content.body = "Next: \(next.title)"
+        content.title = L10n.string(.notificationTimeUp, language: language)
+        content.body = L10n.string(.notificationNextFormat, language: language, L10n.sessionTitle(next, language: language))
         content.sound = .default
 
         let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
