@@ -22,6 +22,7 @@ final class PomodoroViewModel: ObservableObject {
 
     private var timerCancellable: AnyCancellable?
     private let notificationService: NotificationService?
+    private let soundPlayer: SoundPlayer?
 
     var progress: Double {
         let total = settings.duration(for: currentSessionType)
@@ -37,13 +38,15 @@ final class PomodoroViewModel: ObservableObject {
         settings: PomodoroSettings = .loadFromDefaults(),
         history: PomodoroHistory = .loadFromDefaults(),
         tasks: [PomodoroTask] = PomodoroTask.loadAllFromDefaults(),
-        notificationService: NotificationService? = .shared
+        notificationService: NotificationService? = .shared,
+        soundPlayer: SoundPlayer? = .shared
     ) {
         self.settings = settings
         self.history = history
         self.tasks = tasks
         self.timeRemaining = settings.duration(for: .work)
         self.notificationService = notificationService
+        self.soundPlayer = soundPlayer
     }
 
     func addTask(title: String) {
@@ -89,10 +92,15 @@ final class PomodoroViewModel: ObservableObject {
         advanceToNextSession()
     }
 
-    private func tick() {
+    /// Internal (not private) so tests can drive session completion deterministically
+    /// instead of relying on the real Combine Timer, which needs a spinning RunLoop.
+    func tick() {
         guard timeRemaining > 0 else {
             pause()
             advanceToNextSession()
+            if settings.autoStartNextSession {
+                start()
+            }
             return
         }
         timeRemaining -= 1
@@ -109,5 +117,6 @@ final class PomodoroViewModel: ObservableObject {
         }
         timeRemaining = settings.duration(for: currentSessionType)
         notificationService?.notifySessionEnded(next: currentSessionType)
+        soundPlayer?.play(settings.soundOption)
     }
 }

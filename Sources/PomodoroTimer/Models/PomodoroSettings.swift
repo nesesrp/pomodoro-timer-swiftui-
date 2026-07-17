@@ -5,6 +5,22 @@ struct PomodoroSettings: Codable {
     var shortBreakDuration: TimeInterval = SessionType.shortBreak.defaultDuration
     var longBreakDuration: TimeInterval = SessionType.longBreak.defaultDuration
     var sessionsBeforeLongBreak: Int = 4
+    var soundOption: SoundOption = .glass
+    var autoStartNextSession: Bool = false
+
+    init() {}
+
+    /// Decodes each field independently so settings saved before soundOption/autoStartNextSession
+    /// existed still load instead of silently resetting to defaults.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        workDuration = try container.decodeIfPresent(TimeInterval.self, forKey: .workDuration) ?? SessionType.work.defaultDuration
+        shortBreakDuration = try container.decodeIfPresent(TimeInterval.self, forKey: .shortBreakDuration) ?? SessionType.shortBreak.defaultDuration
+        longBreakDuration = try container.decodeIfPresent(TimeInterval.self, forKey: .longBreakDuration) ?? SessionType.longBreak.defaultDuration
+        sessionsBeforeLongBreak = try container.decodeIfPresent(Int.self, forKey: .sessionsBeforeLongBreak) ?? 4
+        soundOption = try container.decodeIfPresent(SoundOption.self, forKey: .soundOption) ?? .glass
+        autoStartNextSession = try container.decodeIfPresent(Bool.self, forKey: .autoStartNextSession) ?? false
+    }
 
     func duration(for type: SessionType) -> TimeInterval {
         switch type {
