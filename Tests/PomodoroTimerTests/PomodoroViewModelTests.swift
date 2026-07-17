@@ -28,6 +28,31 @@ final class PomodoroViewModelTests: XCTestCase {
     func testCompletingWorkSessionRecordsHistory() {
         let viewModel = PomodoroViewModel(history: PomodoroHistory(), notificationService: nil)
         viewModel.skip() // work -> break, should record one completion
-        XCTAssertEqual(viewModel.history.completionDates.count, 1)
+        XCTAssertEqual(viewModel.history.completedSessions.count, 1)
+    }
+
+    func testAddTaskSelectsItAutomaticallyWhenNoneSelected() {
+        let viewModel = PomodoroViewModel(tasks: [], notificationService: nil)
+        viewModel.addTask(title: "Write report")
+        XCTAssertEqual(viewModel.tasks.count, 1)
+        XCTAssertEqual(viewModel.selectedTaskId, viewModel.tasks.first?.id)
+    }
+
+    func testCompletingWorkSessionRecordsSelectedTask() {
+        let viewModel = PomodoroViewModel(history: PomodoroHistory(), tasks: [], notificationService: nil)
+        viewModel.addTask(title: "Write report")
+        let taskId = viewModel.selectedTaskId
+        viewModel.skip() // work -> break
+        XCTAssertEqual(viewModel.history.completedSessions.first?.taskId, taskId)
+        XCTAssertEqual(viewModel.history.pomodoroCount(forTask: taskId!), 1)
+    }
+
+    func testDeletingSelectedTaskClearsSelection() {
+        let viewModel = PomodoroViewModel(tasks: [], notificationService: nil)
+        viewModel.addTask(title: "Write report")
+        XCTAssertNotNil(viewModel.selectedTaskId)
+        viewModel.deleteTasks(at: IndexSet(integer: 0))
+        XCTAssertNil(viewModel.selectedTaskId)
+        XCTAssertTrue(viewModel.tasks.isEmpty)
     }
 }

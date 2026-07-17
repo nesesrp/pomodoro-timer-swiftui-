@@ -5,7 +5,7 @@ final class PomodoroHistoryTests: XCTestCase {
     func testRecordCompletionAddsDate() {
         var history = PomodoroHistory()
         history.recordCompletion(at: Date())
-        XCTAssertEqual(history.completionDates.count, 1)
+        XCTAssertEqual(history.completedSessions.count, 1)
     }
 
     func testPruneRemovesEntriesOlderThanRetention() {
@@ -14,7 +14,7 @@ final class PomodoroHistoryTests: XCTestCase {
         let oldDate = calendar.date(byAdding: .day, value: -100, to: Date())!
         history.recordCompletion(at: oldDate)
         history.recordCompletion(at: Date())
-        XCTAssertEqual(history.completionDates.count, 1)
+        XCTAssertEqual(history.completedSessions.count, 1)
     }
 
     func testDailyCountsBucketsByDay() {
@@ -40,5 +40,18 @@ final class PomodoroHistoryTests: XCTestCase {
         let counts = history.weeklyCounts(lastWeeks: 4)
         XCTAssertEqual(counts.count, 4)
         XCTAssertEqual(counts.last?.count, 2)
+    }
+
+    func testPomodoroCountForTaskFiltersByTaskId() {
+        var history = PomodoroHistory()
+        let taskA = UUID()
+        let taskB = UUID()
+        history.recordCompletion(taskId: taskA)
+        history.recordCompletion(taskId: taskA)
+        history.recordCompletion(taskId: taskB)
+        history.recordCompletion(taskId: nil)
+
+        XCTAssertEqual(history.pomodoroCount(forTask: taskA), 2)
+        XCTAssertEqual(history.pomodoroCount(forTask: taskB), 1)
     }
 }

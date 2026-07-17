@@ -8,6 +8,10 @@ final class PomodoroViewModel: ObservableObject {
     @Published private(set) var isRunning: Bool = false
     @Published private(set) var completedWorkSessions: Int = 0
     @Published private(set) var history: PomodoroHistory
+    @Published var tasks: [PomodoroTask] {
+        didSet { PomodoroTask.saveAllToDefaults(tasks) }
+    }
+    @Published var selectedTaskId: UUID?
 
     var settings: PomodoroSettings {
         didSet {
@@ -25,15 +29,37 @@ final class PomodoroViewModel: ObservableObject {
         return 1 - (timeRemaining / total)
     }
 
+    var selectedTask: PomodoroTask? {
+        tasks.first { $0.id == selectedTaskId }
+    }
+
     init(
         settings: PomodoroSettings = .loadFromDefaults(),
         history: PomodoroHistory = .loadFromDefaults(),
+        tasks: [PomodoroTask] = PomodoroTask.loadAllFromDefaults(),
         notificationService: NotificationService? = .shared
     ) {
         self.settings = settings
         self.history = history
+        self.tasks = tasks
         self.timeRemaining = settings.duration(for: .work)
         self.notificationService = notificationService
+    }
+
+    func addTask(title: String) {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        let task = PomodoroTask(title: trimmed)
+        tasks.append(task)
+        if selectedTaskId == nil { selectedTaskId = task.id }
+    }
+
+    func deleteTasks(at offsets: IndexSet) {
+        let removedIds = Set(offsets.map { tasks[$0].id })
+        tasks.remove(atOffsets: offsets)
+        if let selectedTaskId, removedIds.contains(selectedTaskId) {
+            self.selectedTaskId = nil
+        }
     }
 
     func requestNotificationPermission() {
@@ -75,7 +101,7 @@ final class PomodoroViewModel: ObservableObject {
     private func advanceToNextSession() {
         if currentSessionType == .work {
             completedWorkSessions += 1
-            history.recordCompletion()
+            history.recordCompletion(taskId: selectedTaskId)
             history.saveToDefaults()
             currentSessionType = completedWorkSessions % settings.sessionsBeforeLongBreak == 0 ? .longBreak : .shortBreak
         } else {

@@ -4,12 +4,21 @@ struct ContentView: View {
     @StateObject private var viewModel = PomodoroViewModel()
     @State private var showingSettings = false
     @State private var showingStatistics = false
+    @State private var showingTasks = false
 
     var body: some View {
         VStack(spacing: 24) {
-            Text(viewModel.currentSessionType.title)
-                .font(.title2)
-                .foregroundStyle(.secondary)
+            VStack(spacing: 4) {
+                Text(viewModel.currentSessionType.title)
+                    .font(.title2)
+                    .foregroundStyle(.secondary)
+
+                if let task = viewModel.selectedTask {
+                    Text(task.title)
+                        .font(.subheadline)
+                        .foregroundStyle(.tertiary)
+                }
+            }
 
             TimerView(progress: viewModel.progress, timeRemaining: viewModel.timeRemaining)
 
@@ -29,6 +38,12 @@ struct ContentView: View {
         .frame(minWidth: 320, minHeight: 420)
         .toolbar {
             Button {
+                showingTasks = true
+            } label: {
+                Image(systemName: "checklist")
+            }
+
+            Button {
                 showingStatistics = true
             } label: {
                 Image(systemName: "chart.bar")
@@ -45,6 +60,15 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showingStatistics) {
             StatisticsView(history: viewModel.history)
+        }
+        .sheet(isPresented: $showingTasks) {
+            TaskListView(
+                tasks: $viewModel.tasks,
+                selectedTaskId: $viewModel.selectedTaskId,
+                history: viewModel.history,
+                onAddTask: viewModel.addTask,
+                onDeleteTasks: viewModel.deleteTasks
+            )
         }
         .task {
             viewModel.requestNotificationPermission()

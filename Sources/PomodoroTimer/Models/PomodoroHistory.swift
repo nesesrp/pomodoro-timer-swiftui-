@@ -1,17 +1,26 @@
 import Foundation
 
 struct PomodoroHistory: Codable {
-    private(set) var completionDates: [Date] = []
+    struct CompletedSession: Codable {
+        let date: Date
+        var taskId: UUID?
+    }
 
-    mutating func recordCompletion(at date: Date = Date()) {
-        completionDates.append(date)
+    private(set) var completedSessions: [CompletedSession] = []
+
+    mutating func recordCompletion(taskId: UUID? = nil, at date: Date = Date()) {
+        completedSessions.append(CompletedSession(date: date, taskId: taskId))
         prune()
+    }
+
+    func pomodoroCount(forTask taskId: UUID) -> Int {
+        completedSessions.filter { $0.taskId == taskId }.count
     }
 
     /// Keeps stored history bounded since entries are never explicitly deleted by the user.
     private mutating func prune(retentionDays: Int = 90, calendar: Calendar = .current) {
         guard let cutoff = calendar.date(byAdding: .day, value: -retentionDays, to: Date()) else { return }
-        completionDates.removeAll { $0 < cutoff }
+        completedSessions.removeAll { $0.date < cutoff }
     }
 }
 
@@ -32,7 +41,7 @@ extension PomodoroHistory {
         let today = calendar.startOfDay(for: Date())
         let days = (0..<lastDays).reversed().compactMap { calendar.date(byAdding: .day, value: -$0, to: today) }
         return days.map { day in
-            let count = completionDates.filter { calendar.isDate($0, inSameDayAs: day) }.count
+            let count = completedSessions.filter { calendar.isDate($0.date, inSameDayAs: day) }.count
             return DailyCount(date: day, count: count)
         }
     }
@@ -43,7 +52,7 @@ extension PomodoroHistory {
         return weekStarts.map { weekStart in
             let count: Int
             if let interval = calendar.dateInterval(of: .weekOfYear, for: weekStart) {
-                count = completionDates.filter { interval.contains($0) }.count
+                count = completedSessions.filter { interval.contains($0.date) }.count
             } else {
                 count = 0
             }
