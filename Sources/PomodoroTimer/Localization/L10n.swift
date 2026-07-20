@@ -17,6 +17,7 @@ enum L10n {
         case statisticsTitle, dailyRange, weeklyRange
         case tasksTitle, newTaskPlaceholder, add, noTasksYet
         case notificationTimeUp, notificationNextFormat
+        case openMainWindow, quit
     }
 
     private static let table: [Key: [LanguageOption: String]] = [
@@ -52,7 +53,9 @@ enum L10n {
         .add: [.english: "Add", .turkish: "Ekle"],
         .noTasksYet: [.english: "No tasks yet", .turkish: "Henüz görev yok"],
         .notificationTimeUp: [.english: "Time's Up", .turkish: "Süre Doldu"],
-        .notificationNextFormat: [.english: "Next: %@", .turkish: "Sıradaki: %@"]
+        .notificationNextFormat: [.english: "Next: %@", .turkish: "Sıradaki: %@"],
+        .openMainWindow: [.english: "Open Main Window", .turkish: "Ana Pencereyi Aç"],
+        .quit: [.english: "Quit", .turkish: "Çıkış"]
     ]
 
     static func string(_ key: Key, language: LanguageOption) -> String {

@@ -37,6 +37,12 @@ final class PomodoroViewModel: ObservableObject {
         tasks.first { $0.id == selectedTaskId }
     }
 
+    var formattedTimeRemaining: String {
+        let minutes = Int(timeRemaining) / 60
+        let seconds = Int(timeRemaining) % 60
+        return String(format: "%02d:%02d", minutes, seconds)
+    }
+
     init(
         settings: PomodoroSettings = .loadFromDefaults(),
         history: PomodoroHistory = .loadFromDefaults(),

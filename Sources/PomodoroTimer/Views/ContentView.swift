@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject private var viewModel = PomodoroViewModel()
+    @ObservedObject var viewModel: PomodoroViewModel
     @State private var showingSettings = false
     @State private var showingStatistics = false
     @State private var showingTasks = false
