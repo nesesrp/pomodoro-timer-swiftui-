@@ -32,7 +32,7 @@ struct TaskListView: View {
                 Spacer()
             } else {
                 List {
-                    ForEach(tasks) { task in
+                    ForEach($tasks) { $task in
                         HStack {
                             Button {
                                 selectedTaskId = task.id
@@ -41,11 +41,23 @@ struct TaskListView: View {
                             }
                             .buttonStyle(.plain)
 
-                            Text(task.title)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(task.title)
+
+                                Stepper(value: Binding(
+                                    get: { task.targetPomodoros ?? 0 },
+                                    set: { task.targetPomodoros = $0 == 0 ? nil : $0 }
+                                ), in: 0...20) {
+                                    Text(task.targetPomodoros.map { L10n.string(.pomodoroGoal, language: language, $0) }
+                                         ?? L10n.string(.noGoal, language: language))
+                                }
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            }
 
                             Spacer()
 
-                            Text("\(history.pomodoroCount(forTask: task.id))")
+                            Text(history.progressLabel(for: task) ?? "\(history.pomodoroCount(forTask: task.id))")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                         }

@@ -3,10 +3,14 @@ import Foundation
 struct PomodoroTask: Codable, Identifiable, Equatable {
     let id: UUID
     var title: String
+    /// nil (or 0) means no goal was set. Optional, so tasks saved before this field
+    /// existed still decode via the compiler-synthesized `decodeIfPresent`.
+    var targetPomodoros: Int?
 
-    init(id: UUID = UUID(), title: String) {
+    init(id: UUID = UUID(), title: String, targetPomodoros: Int? = nil) {
         self.id = id
         self.title = title
+        self.targetPomodoros = targetPomodoros
     }
 }
 

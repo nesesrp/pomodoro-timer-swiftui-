@@ -54,4 +54,20 @@ final class PomodoroHistoryTests: XCTestCase {
         XCTAssertEqual(history.pomodoroCount(forTask: taskA), 2)
         XCTAssertEqual(history.pomodoroCount(forTask: taskB), 1)
     }
+
+    func testProgressLabelReflectsCompletedAgainstTarget() {
+        var history = PomodoroHistory()
+        let task = PomodoroTask(title: "Write report", targetPomodoros: 4)
+        history.recordCompletion(taskId: task.id)
+        history.recordCompletion(taskId: task.id)
+
+        XCTAssertEqual(history.progressLabel(for: task), "2/4")
+    }
+
+    func testProgressLabelIsNilWithoutGoal() {
+        let history = PomodoroHistory()
+        let task = PomodoroTask(title: "No goal")
+
+        XCTAssertNil(history.progressLabel(for: task))
+    }
 }

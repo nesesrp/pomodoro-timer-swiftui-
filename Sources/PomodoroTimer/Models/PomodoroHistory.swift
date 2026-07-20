@@ -17,6 +17,12 @@ struct PomodoroHistory: Codable {
         completedSessions.filter { $0.taskId == taskId }.count
     }
 
+    /// "completed/target" for tasks with a goal set, nil otherwise.
+    func progressLabel(for task: PomodoroTask) -> String? {
+        guard let target = task.targetPomodoros, target > 0 else { return nil }
+        return "\(pomodoroCount(forTask: task.id))/\(target)"
+    }
+
     /// Keeps stored history bounded since entries are never explicitly deleted by the user.
     private mutating func prune(retentionDays: Int = 90, calendar: Calendar = .current) {
         guard let cutoff = calendar.date(byAdding: .day, value: -retentionDays, to: Date()) else { return }

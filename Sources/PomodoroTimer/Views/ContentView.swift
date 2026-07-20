@@ -16,7 +16,7 @@ struct ContentView: View {
                     .foregroundStyle(.secondary)
 
                 if let task = viewModel.selectedTask {
-                    Text(task.title)
+                    Text([task.title, viewModel.history.progressLabel(for: task)].compactMap { $0 }.joined(separator: " · "))
                         .font(.subheadline)
                         .foregroundStyle(.tertiary)
                 }
