@@ -92,4 +92,63 @@ final class PomodoroViewModelTests: XCTestCase {
         let viewModel = PomodoroViewModel(tasks: [], selectedTaskId: UUID(), notificationService: nil, soundPlayer: nil, dockBadgeService: nil)
         XCTAssertNil(viewModel.selectedTaskId)
     }
+
+    func testAddTaskIgnoresBlankTitle() {
+        let viewModel = PomodoroViewModel(tasks: [], notificationService: nil, soundPlayer: nil, dockBadgeService: nil)
+        viewModel.addTask(title: "   ")
+        XCTAssertTrue(viewModel.tasks.isEmpty)
+        XCTAssertNil(viewModel.selectedTaskId)
+    }
+
+    func testAddTaskDoesNotChangeExistingSelection() {
+        let viewModel = PomodoroViewModel(tasks: [], notificationService: nil, soundPlayer: nil, dockBadgeService: nil)
+        viewModel.addTask(title: "First task")
+        let firstId = viewModel.selectedTaskId
+        viewModel.addTask(title: "Second task")
+        XCTAssertEqual(viewModel.selectedTaskId, firstId)
+    }
+
+    func testSelectedTaskReturnsMatchingTask() {
+        let task = PomodoroTask(title: "Write report")
+        let viewModel = PomodoroViewModel(tasks: [task], selectedTaskId: task.id, notificationService: nil, soundPlayer: nil, dockBadgeService: nil)
+        XCTAssertEqual(viewModel.selectedTask, task)
+    }
+
+    func testResetRestoresFullDurationAndPauses() {
+        var settings = PomodoroSettings()
+        settings.workDuration = 100
+        let viewModel = PomodoroViewModel(settings: settings, tasks: [], notificationService: nil, soundPlayer: nil, dockBadgeService: nil)
+
+        viewModel.tick()
+        viewModel.start()
+        viewModel.reset()
+
+        XCTAssertEqual(viewModel.timeRemaining, 100)
+        XCTAssertFalse(viewModel.isRunning)
+    }
+
+    func testStartAndPauseToggleIsRunning() {
+        let viewModel = PomodoroViewModel(tasks: [], notificationService: nil, soundPlayer: nil, dockBadgeService: nil)
+        viewModel.start()
+        XCTAssertTrue(viewModel.isRunning)
+        viewModel.pause()
+        XCTAssertFalse(viewModel.isRunning)
+    }
+
+    func testProgressReflectsElapsedFractionOfDuration() {
+        var settings = PomodoroSettings()
+        settings.workDuration = 100
+        let viewModel = PomodoroViewModel(settings: settings, tasks: [], notificationService: nil, soundPlayer: nil, dockBadgeService: nil)
+
+        XCTAssertEqual(viewModel.progress, 0)
+        for _ in 0..<25 { viewModel.tick() }
+        XCTAssertEqual(viewModel.progress, 0.25, accuracy: 0.0001)
+    }
+
+    func testFormattedTimeRemaining() {
+        var settings = PomodoroSettings()
+        settings.workDuration = 90
+        let viewModel = PomodoroViewModel(settings: settings, tasks: [], notificationService: nil, soundPlayer: nil, dockBadgeService: nil)
+        XCTAssertEqual(viewModel.formattedTimeRemaining, "01:30")
+    }
 }
