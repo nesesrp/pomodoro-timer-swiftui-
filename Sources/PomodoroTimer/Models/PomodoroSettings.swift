@@ -10,6 +10,8 @@ struct PomodoroSettings: Codable {
     var themePreference: ThemePreference = .system
     var languageOption: LanguageOption = .system
     var notificationsEnabled: Bool = true
+    /// nil (or 0) means no goal was set.
+    var dailyGoal: Int?
 
     init() {}
 
@@ -26,6 +28,7 @@ struct PomodoroSettings: Codable {
         themePreference = try container.decodeIfPresent(ThemePreference.self, forKey: .themePreference) ?? .system
         languageOption = try container.decodeIfPresent(LanguageOption.self, forKey: .languageOption) ?? .system
         notificationsEnabled = try container.decodeIfPresent(Bool.self, forKey: .notificationsEnabled) ?? true
+        dailyGoal = try container.decodeIfPresent(Int.self, forKey: .dailyGoal)
     }
 
     func duration(for type: SessionType) -> TimeInterval {

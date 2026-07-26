@@ -20,6 +20,7 @@ final class PomodoroSettingsTests: XCTestCase {
         XCTAssertEqual(decoded.themePreference, .system)
         XCTAssertEqual(decoded.languageOption, .system)
         XCTAssertEqual(decoded.notificationsEnabled, true)
+        XCTAssertNil(decoded.dailyGoal)
     }
 
     func testRoundTripPreservesNewFields() throws {
@@ -29,6 +30,7 @@ final class PomodoroSettingsTests: XCTestCase {
         settings.themePreference = .dark
         settings.languageOption = .turkish
         settings.notificationsEnabled = false
+        settings.dailyGoal = 8
 
         let data = try JSONEncoder().encode(settings)
         let decoded = try JSONDecoder().decode(PomodoroSettings.self, from: data)
@@ -38,5 +40,6 @@ final class PomodoroSettingsTests: XCTestCase {
         XCTAssertEqual(decoded.themePreference, .dark)
         XCTAssertEqual(decoded.languageOption, .turkish)
         XCTAssertEqual(decoded.notificationsEnabled, false)
+        XCTAssertEqual(decoded.dailyGoal, 8)
     }
 }

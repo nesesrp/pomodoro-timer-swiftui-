@@ -49,6 +49,16 @@ struct SettingsView: View {
                 Toggle(L10n.string(.autoStartNextSession, language: language), isOn: $settings.autoStartNextSession)
             }
 
+            Section(L10n.string(.goalsSection, language: language)) {
+                Stepper(value: Binding(
+                    get: { settings.dailyGoal ?? 0 },
+                    set: { settings.dailyGoal = $0 == 0 ? nil : $0 }
+                ), in: 0...20) {
+                    Text(settings.dailyGoal.map { L10n.string(.dailyGoalStepperFormat, language: language, $0) }
+                         ?? L10n.string(.noGoal, language: language))
+                }
+            }
+
             Section(L10n.string(.appearanceSection, language: language)) {
                 Picker(L10n.string(.theme, language: language), selection: $settings.themePreference) {
                     Text(L10n.string(.themeSystem, language: language)).tag(ThemePreference.system)

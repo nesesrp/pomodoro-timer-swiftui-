@@ -23,6 +23,10 @@ struct PomodoroHistory: Codable {
         return "\(pomodoroCount(forTask: task.id))/\(target)"
     }
 
+    func completedToday(calendar: Calendar = .current) -> Int {
+        completedSessions.filter { calendar.isDateInToday($0.date) }.count
+    }
+
     /// Keeps stored history bounded since entries are never explicitly deleted by the user.
     private mutating func prune(retentionDays: Int = 90, calendar: Calendar = .current) {
         guard let cutoff = calendar.date(byAdding: .day, value: -retentionDays, to: Date()) else { return }

@@ -35,6 +35,12 @@ struct ContentView: View {
             Text(L10n.string(.completedPomodoros, language: language, viewModel.completedWorkSessions))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
+
+            if let goal = viewModel.settings.dailyGoal, goal > 0 {
+                Text(L10n.string(.dailyGoalProgressFormat, language: language, viewModel.history.completedToday(), goal))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
         }
         .padding(40)
         .frame(minWidth: 320, minHeight: 420)

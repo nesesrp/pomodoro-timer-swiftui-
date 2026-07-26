@@ -19,6 +19,7 @@ enum L10n {
         case notificationTimeUp, notificationNextFormat
         case openMainWindow, quit
         case pomodoroGoal, noGoal
+        case goalsSection, dailyGoalStepperFormat, dailyGoalProgressFormat
     }
 
     private static let table: [Key: [LanguageOption: String]] = [
@@ -58,7 +59,10 @@ enum L10n {
         .openMainWindow: [.english: "Open Main Window", .turkish: "Ana Pencereyi Aç"],
         .quit: [.english: "Quit", .turkish: "Çıkış"],
         .pomodoroGoal: [.english: "Goal: %d", .turkish: "Hedef: %d"],
-        .noGoal: [.english: "No goal", .turkish: "Hedef yok"]
+        .noGoal: [.english: "No goal", .turkish: "Hedef yok"],
+        .goalsSection: [.english: "Goals", .turkish: "Hedefler"],
+        .dailyGoalStepperFormat: [.english: "Daily goal: %d", .turkish: "Günlük hedef: %d"],
+        .dailyGoalProgressFormat: [.english: "Today: %d/%d", .turkish: "Bugün: %d/%d"]
     ]
 
     static func string(_ key: Key, language: LanguageOption) -> String {

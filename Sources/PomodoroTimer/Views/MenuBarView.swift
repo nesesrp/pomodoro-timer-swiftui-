@@ -24,6 +24,13 @@ struct MenuBarView: View {
                         .foregroundStyle(.tertiary)
                         .lineLimit(1)
                 }
+
+                if let goal = viewModel.settings.dailyGoal, goal > 0 {
+                    Text(L10n.string(.dailyGoalProgressFormat, language: language, viewModel.history.completedToday(), goal))
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                        .lineLimit(1)
+                }
             }
 
             Text(viewModel.formattedTimeRemaining)

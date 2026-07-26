@@ -70,4 +70,20 @@ final class PomodoroHistoryTests: XCTestCase {
 
         XCTAssertNil(history.progressLabel(for: task))
     }
+
+    func testCompletedTodayCountsOnlyTodaysSessions() {
+        var history = PomodoroHistory()
+        let calendar = Calendar.current
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: Date())!
+        history.recordCompletion(at: Date())
+        history.recordCompletion(at: Date())
+        history.recordCompletion(at: yesterday)
+
+        XCTAssertEqual(history.completedToday(), 2)
+    }
+
+    func testCompletedTodayIsZeroWithNoSessions() {
+        let history = PomodoroHistory()
+        XCTAssertEqual(history.completedToday(), 0)
+    }
 }
